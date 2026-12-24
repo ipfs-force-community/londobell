@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/filecoin-project/lotus/build/buildconstants"
 	"github.com/filecoin-project/lotus/node/modules/helpers"
@@ -64,16 +65,25 @@ func (a *WrapAPIBlockstore) DeleteBlock(context.Context, cid.Cid) error {
 	return nil
 }
 
+// chainIOStallTimeout 是单次读状态块 RPC 的等待上限（正常 3~100ms）。
+// 超过即放弃并重发，否则 CachedBlockstore 的 singleflight 会让后续所有读同一块的请求
+// 都排在这个永不返回的调用后面，上层作业级重试因此无效。
+const chainIOStallTimeout = time.Minute
+
 type wrapChainIO struct {
 	full common.FullNodeApiGetter
 }
 
 func (cio *wrapChainIO) ChainReadObj(ctx context.Context, c cid.Cid) ([]byte, error) {
-	return cio.full.GetAppropriateAPI().ChainReadObj(ctx, c)
+	return cliex.CallRetryStall(ctx, chainIOStallTimeout, "ChainReadObj "+c.String(), func(ctx context.Context) ([]byte, error) {
+		return cio.full.GetAppropriateAPI().ChainReadObj(ctx, c)
+	})
 }
 
 func (cio *wrapChainIO) ChainHasObj(ctx context.Context, c cid.Cid) (bool, error) {
-	return cio.full.GetAppropriateAPI().ChainHasObj(ctx, c)
+	return cliex.CallRetryStall(ctx, chainIOStallTimeout, "ChainHasObj "+c.String(), func(ctx context.Context) (bool, error) {
+		return cio.full.GetAppropriateAPI().ChainHasObj(ctx, c)
+	})
 }
 
 func (cio *wrapChainIO) ChainPutObj(ctx context.Context, blk bf.Block) error {

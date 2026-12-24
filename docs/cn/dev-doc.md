@@ -27,6 +27,16 @@
 
 注意⚠️： bell运行需 零知识证明所需的相关数据，目录为： `/var/tmp/filecoin-proof-parameters`
 
+> `/var/tmp` 默认会被 systemd-tmpfiles 清理（30 天未访问即删除）。运行中的进程已把验证密钥读进内存，不受影响；
+> 但**重启后**读不到密钥，会把合法证明判为无效，执行结果与链上不一致（bell 报 `exec state of tipset ... mismatched` 并停止发布，tmpbell 不校验、会直接写出错误数据）。
+> 部署时必须排除该目录：
+>
+> ```
+> echo 'x /var/tmp/filecoin-proof-parameters' > /etc/tmpfiles.d/filecoin-proof-parameters.conf
+> ```
+>
+> 重启 bell / tmpbell 前，先确认目录里 20 个 `.vk` 和 1 个 `.srs` 文件齐全（清单见 lotus `build/proof-params`）。
+
 Mongo索引⚠️：[index.js]()
 
 参数配置说明：

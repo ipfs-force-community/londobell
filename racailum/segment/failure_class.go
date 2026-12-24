@@ -1,6 +1,7 @@
 package segment
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"regexp"
@@ -103,6 +104,14 @@ func classifyErr(err error) (class string, recordable bool) {
 		return FailureClassTransport, false
 	}
 
+	// 上下文超时/取消必须先于 state 判定：读块超时会被 HAMT 层包成
+	// "failed to load hamt node: ... context deadline exceeded"，若先按 state 归类，
+	// 瞬时的节点卡顿就会被登记成永久洞。
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) ||
+		containsAny(msg, "context deadline exceeded", "context canceled") {
+		return FailureClassTransport, false
+	}
+
 	switch {
 	// 2) state：状态树/HAMT 节点缺失 —— 典型形态是 cali 那类缺块（本次改造要处理的正是它）。
 	case containsAny(msg, "ipld: could not find", "failed to load hamt node", "failed to load state tree"):
@@ -112,8 +121,8 @@ func classifyErr(err error) (class string, recordable bool) {
 	case containsAny(msg, "not minimally encoded", "failed to unmarshal"):
 		return FailureClassData, true
 
-	// 4) transport：落库超时 / 上下文超时 / 连接中断 —— 不可登记。
-	case containsAny(msg, "async persist wait timeout", "context deadline exceeded") ||
+	// 4) transport：落库超时 / 连接中断 —— 不可登记（上下文超时已在上面判定）。
+	case containsAny(msg, "async persist wait timeout") ||
 		(strings.Contains(msg, "connection") && strings.Contains(msg, "incomplete read")):
 		return FailureClassTransport, false
 
