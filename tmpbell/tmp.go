@@ -60,7 +60,7 @@ func New(ctx context.Context, cfg racailum.Config, cs common.ChainStore, stm com
 
 // MonitorForTmpDB monitors chainHead of lotus and tmpFinalHeight, and decides whether to extract to temporary db
 func (t *TmpBell) MonitorForTmpDB(ctx context.Context, tempDBCapacity, triggerSpan uint) error {
-	head, err := t.Full.GetAppropriateAPI().ChainHead(ctx)
+	head, err := chainHead(ctx, t.Full)
 	if err != nil {
 		return err
 	}

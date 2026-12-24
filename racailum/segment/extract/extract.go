@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"time"
 
 	"github.com/filecoin-project/go-address"
 	bstore "github.com/filecoin-project/lotus/blockstore"
@@ -12,6 +13,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/ipfs-force-community/londobell/common"
+	"github.com/ipfs-force-community/londobell/lib/cliex"
 	"github.com/ipfs-force-community/londobell/racailum/segment/actor"
 )
 
@@ -117,7 +119,9 @@ func LookupID(ctx *Ctx, addr address.Address, ts *types.TipSet) (address.Address
 		aID, err := ctx.D.LookupID(ctx.C, addr, ts)
 		if err != nil {
 			ctx.L.Warnf("failed to lookup actor id: %s,err: %s, fallback to full node", addr, err.Error())
-			actorID, err = ctx.FullNode.GetAppropriateAPI().StateLookupID(ctx.C, addr, ts.Key())
+			actorID, err = cliex.CallRetryStall(ctx.C, time.Minute, "StateLookupID", func(c context.Context) (address.Address, error) {
+				return ctx.FullNode.GetAppropriateAPI().StateLookupID(c, addr, ts.Key())
+			})
 			if err != nil {
 				return address.Undef, err
 			}

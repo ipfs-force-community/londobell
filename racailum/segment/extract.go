@@ -23,6 +23,7 @@ import (
 	"github.com/filecoin-project/lotus/blockstore"
 
 	"github.com/ipfs-force-community/londobell/common"
+	"github.com/ipfs-force-community/londobell/lib/cliex"
 	"github.com/ipfs-force-community/londobell/lib/limiter"
 	"github.com/ipfs-force-community/londobell/racailum/segment/actor"
 	"github.com/ipfs-force-community/londobell/racailum/segment/extract"
@@ -47,11 +48,15 @@ type rawChainIO struct {
 }
 
 func (cio *rawChainIO) ChainReadObj(ctx context.Context, c cid.Cid) ([]byte, error) {
-	return cio.api.ChainReadObj(ctx, c)
+	return cliex.CallRetryStall(ctx, time.Minute, "ChainReadObj "+c.String(), func(ctx context.Context) ([]byte, error) {
+		return cio.api.ChainReadObj(ctx, c)
+	})
 }
 
 func (cio *rawChainIO) ChainHasObj(ctx context.Context, c cid.Cid) (bool, error) {
-	return cio.api.ChainHasObj(ctx, c)
+	return cliex.CallRetryStall(ctx, time.Minute, "ChainHasObj "+c.String(), func(ctx context.Context) (bool, error) {
+		return cio.api.ChainHasObj(ctx, c)
+	})
 }
 
 func (cio *rawChainIO) ChainPutObj(ctx context.Context, blk bf.Block) error {

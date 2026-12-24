@@ -17,7 +17,7 @@ import (
 func (t *TmpBell) ExtractIncomingHead(ctx context.Context, tempDBCapacity uint) {
 	for {
 		start := time.Now()
-		head, err := t.Full.GetAppropriateAPI().ChainHead(ctx)
+		head, err := chainHead(ctx, t.Full)
 		if err != nil {
 			log.Errorf("get chain head: %s", err)
 			stats.Record(ctx, metrics.GetTipSetError.M(1))
@@ -43,7 +43,7 @@ func (t *TmpBell) ExtractIncomingHead(ctx context.Context, tempDBCapacity uint) 
 		}
 
 		log.Infof("request next tipset at height %v", nextExtractHeight)
-		nextExtractTipSet, err := t.Full.GetAppropriateAPI().ChainGetTipSetByHeight(ctx, nextExtractHeight, types.EmptyTSK)
+		nextExtractTipSet, err := tipSetByHeight(ctx, t.Full, nextExtractHeight)
 		if err != nil {
 			log.Errorf("get next tipset: %s", err)
 			stats.Record(ctx, metrics.GetTipSetError.M(1))
@@ -122,7 +122,7 @@ func (t *TmpBell) ExtractIncomingHead(ctx context.Context, tempDBCapacity uint) 
 
 // UpdateTemporaryBoundary updates finalHeight to boundary.hi
 func (t *TmpBell) UpdateTemporaryBoundary(ctx context.Context, finalHeight abi.ChainEpoch) error {
-	finalTipSet, err := t.Full.GetAppropriateAPI().ChainGetTipSetByHeight(ctx, finalHeight, types.EmptyTSK)
+	finalTipSet, err := tipSetByHeight(ctx, t.Full, finalHeight)
 	if err != nil {
 		log.Errorf("get tipset at curFormalDBHeight failed: %v", err)
 		return err
@@ -213,7 +213,7 @@ func (t *TmpBell) SearchCommonAncestor(ctx context.Context, base, external *type
 			external, err = t.activeSeg.GetTipSetByTSk(ctx, parentTSK)
 			if err != nil {
 				log.Warnf("get external.Parent from full node")
-				external, err = t.Full.GetAppropriateAPI().ChainGetTipSet(ctx, parentTSK)
+				external, err = tipSetByKey(ctx, t.Full, parentTSK)
 				if err != nil {
 					return nil, err
 				}
