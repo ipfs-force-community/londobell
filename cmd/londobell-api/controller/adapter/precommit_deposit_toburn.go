@@ -101,7 +101,7 @@ func GetPreCommitDepositToBurnInfo(c *gin.Context) {
 		}
 		log.Infof("(sm *StateManager) ApplyBlocks runCron begin, height: %v", epoch)
 
-		ret, err := vmCron.ApplyImplicitMessage(ctx, cronMsg)
+		ret, err := vmCron.ApplySystemImplicitMessage(ctx, cronMsg)
 
 		log.Infof("(sm *StateManager) ApplyBlocks runCron end, height: %v", epoch)
 

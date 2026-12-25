@@ -25,7 +25,7 @@ import (
 	"github.com/filecoin-project/go-state-types/builtin/v10/evm"
 	"github.com/filecoin-project/go-state-types/builtin/v11/miner"
 	sverifreg "github.com/filecoin-project/go-state-types/builtin/v11/verifreg"
-	miner19 "github.com/filecoin-project/go-state-types/builtin/v19/miner"
+	miner20 "github.com/filecoin-project/go-state-types/builtin/v20/miner"
 	"github.com/filecoin-project/go-state-types/crypto"
 	"github.com/filecoin-project/go-state-types/exitcode"
 	"github.com/filecoin-project/lotus/api"
@@ -368,8 +368,8 @@ func copyIndexes(src []int) []int {
 // NOTE: the argument is lotus' `miner.SectorOnChainInfoFlags`, which is a type *alias* to the
 // LATEST actor version's flags type. So this parameter type must be bumped on every actors
 // version upgrade (it is not covered by the code generators).
-func IsSimpleQAPower(flags miner19.SectorOnChainInfoFlags) bool {
-	return flags == miner19.SIMPLE_QA_POWER
+func IsSimpleQAPower(flags miner20.SectorOnChainInfoFlags) bool {
+	return flags == miner20.SIMPLE_QA_POWER
 }
 
 // IsFullQaPower reports whether the sector carries the FIP-0118 FULL_QA_POWER flag, i.e. it
@@ -379,8 +379,8 @@ func IsSimpleQAPower(flags miner19.SectorOnChainInfoFlags) bool {
 // IsSimpleQAPower 用的是 `flags == SIMPLE_QA_POWER` 精确比较，对 0x3 返回 false —— 语义漂移。
 // 这里保留 IsSimpleQAPower 的旧语义不动（下游 model.MinerSector.SimpleQAPower 的含义由
 // 消费方决定，属于接口约定变更），新增本函数供调用方按需切换。
-func IsFullQaPower(flags miner19.SectorOnChainInfoFlags) bool {
-	return flags&miner19.FULL_QA_POWER != 0
+func IsFullQaPower(flags miner20.SectorOnChainInfoFlags) bool {
+	return flags&miner20.FULL_QA_POWER != 0
 }
 
 func extractExecTrace(ctx *extract.Ctx, res *extract.Res, ts *common.LinkedTipSet, tmp bool) error {
@@ -775,14 +775,14 @@ func extractExecTrace(ctx *extract.Ctx, res *extract.Res, ts *common.LinkedTipSe
 
 			}
 
-			cvact, err := ctx.D.LoadActor(ctx.C, builtin.VerifiedRegistryActorAddr, ts.Child)
-			if err != nil {
-				return fmt.Errorf("failed to load verifiedRegistry actor at %v: %v", ts.Child.Height(), err)
-			}
-
-			cvas, err := verifreg.Load(ctx.D.ActorStore(ctx.C), cvact)
-			if err != nil {
-				return fmt.Errorf("failed to load verifiedRegistry state: %v", err)
+			// cvas 为 nil 表示这个高度已经没有 verifreg（NV30 / FIP-0122 删除了 f06），
+			// 下面所有 claim 提取都跳过，不能让其它消息的提取跟着失败。
+			var cvas verifreg.State
+			if ctx.Opts.EnabelExtract.EnableExtractSectorClaim {
+				cvas, err = loadVerifregOrNil(ctx, av, ts.Child)
+				if err != nil {
+					return err
+				}
 			}
 
 			// cmkact, err := ctx.D.LoadActor(ctx.C, builtin.StorageMarketActorAddr, ts.Child)
@@ -844,7 +844,7 @@ func extractExecTrace(ctx *extract.Ctx, res *extract.Res, ts *common.LinkedTipSe
 					}
 				}
 
-				if ctx.Opts.EnabelExtract.EnableExtractSectorClaim && av > actors.Version8 {
+				if cvas != nil && av > actors.Version8 {
 					// get claims for sectors
 					claims, err := cvas.GetClaims(minerID)
 					if err != nil {
@@ -961,7 +961,7 @@ func extractExecTrace(ctx *extract.Ctx, res *extract.Res, ts *common.LinkedTipSe
 					}
 				}
 
-				if ctx.Opts.EnabelExtract.EnableExtractSectorClaim && av > actors.Version8 {
+				if cvas != nil && av > actors.Version8 {
 
 					claims, err := cvas.GetClaims(minerID)
 					if err != nil {
@@ -1039,7 +1039,7 @@ func extractExecTrace(ctx *extract.Ctx, res *extract.Res, ts *common.LinkedTipSe
 			}
 
 			// ExtendClaimTerms allows Partial failure
-			if ctx.Opts.EnabelExtract.EnableExtractSectorClaim && p.exec != nil && p.exec.MsgRct.ExitCode.IsSuccess() && strings.Contains(mi.Actor, "verifiedregistry") && (p.exec.Msg.Method == builtintypes.MethodsVerifiedRegistry.ExtendClaimTerms || p.exec.Msg.Method == builtintypes.MethodsVerifiedRegistry.ExtendClaimTermsExported) {
+			if cvas != nil && p.exec != nil && p.exec.MsgRct.ExitCode.IsSuccess() && strings.Contains(mi.Actor, "verifiedregistry") && (p.exec.Msg.Method == builtintypes.MethodsVerifiedRegistry.ExtendClaimTerms || p.exec.Msg.Method == builtintypes.MethodsVerifiedRegistry.ExtendClaimTermsExported) {
 				var params sverifreg.ExtendClaimTermsParams
 				if err := params.UnmarshalCBOR(bytes.NewReader(msg.Params)); err != nil {
 					return fmt.Errorf("unmarshal ExtendClaimTermsParams for %s failed: %v", p.info(), err)
@@ -1441,6 +1441,38 @@ func actorBalanceCode(act *types.Actor) (string, bool) {
 	}
 
 	return name, false
+}
+
+// loadVerifregOrNil loads the verified registry state at ts, or returns nil
+// when there is none to load. NV30 (FIP-0122) deletes f06: from actors v20 on
+// it is not looked up at all, and at the upgrade boundary — where the message
+// is still v19 but ts is already the migrated child state — "actor not found"
+// is the expected answer rather than a failure.
+func loadVerifregOrNil(ctx *extract.Ctx, av actors.Version, ts *types.TipSet) (verifreg.State, error) {
+	if av >= actors.Version20 {
+		return nil, nil
+	}
+
+	act, err := ctx.D.LoadActor(ctx.C, builtin.VerifiedRegistryActorAddr, ts)
+	if err != nil {
+		if isActorNotFound(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to load verifiedRegistry actor at %v: %v", ts.Height(), err)
+	}
+
+	st, err := verifreg.Load(ctx.D.ActorStore(ctx.C), act)
+	if err != nil {
+		return nil, fmt.Errorf("failed to load verifiedRegistry state: %v", err)
+	}
+
+	return st, nil
+}
+
+// isActorNotFound also matches by text: the error loses its identity when it
+// comes back over RPC or was wrapped with %v on the way up.
+func isActorNotFound(err error) bool {
+	return errors.Is(err, types.ErrActorNotFound) || strings.Contains(err.Error(), types.ErrActorNotFound.Error())
 }
 
 // stateActorOrNil loads an actor from a state tree, mapping "not found" to a

@@ -55,6 +55,8 @@ import (
 	miner18 "github.com/filecoin-project/go-state-types/builtin/v18/miner"
 
 	miner19 "github.com/filecoin-project/go-state-types/builtin/v19/miner"
+
+	miner20 "github.com/filecoin-project/go-state-types/builtin/v20/miner"
 )
 
 func init() {
@@ -93,6 +95,7 @@ var Specs = [][]builtin.RegistryEntry{
 	builtin.MakeRegistry(actorstypes.Version17),
 	builtin.MakeRegistry(actorstypes.Version18),
 	builtin.MakeRegistry(actorstypes.Version19),
+	builtin.MakeRegistry(actorstypes.Version20),
 }
 
 var WatchOuts = [][]interface{}{
@@ -171,5 +174,9 @@ var WatchOuts = [][]interface{}{
 	[]interface{}{
 		miner19.Deadline{},
 		miner19.Partition{},
+	},
+	[]interface{}{
+		miner20.Deadline{},
+		miner20.Partition{},
 	},
 }

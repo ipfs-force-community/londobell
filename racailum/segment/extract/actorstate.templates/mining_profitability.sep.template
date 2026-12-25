@@ -118,7 +118,10 @@ func extractMiningProfitabilityV{{ .Ver }}(ctx *extract.Ctx, res *extract.Res, h
     storagePledge := miner{{ .Ver }}.ExpectedRewardForPower(st.ThisEpochRewardSmoothed, pwrState.ThisEpochQAPowerSmoothed, qaPower, miner{{ .Ver }}.InitialPledgeProjectionPeriod)
     {{- end }}
 
-	{{ if ge .Ver 16 -}}
+	{{ if ge .Ver 20 -}}
+	// NV30（FIP-0119）起 power 状态不再有 ramp 字段，质押固定为 70/30 口径。
+	initPledge := miner{{ .Ver }}.InitialPledgeForPower(qaPower, st.ThisEpochBaselinePower, st.ThisEpochRewardSmoothed, pwrState.ThisEpochQAPowerSmoothed, head.CirculatingSupply.FilCirculating)
+	{{ else if ge .Ver 16 -}}
 	var epochsSinceRampStart int64
 	var rampDurationEpochs uint64
 	if pwrState.RampStartEpoch > 0 {

@@ -43,7 +43,8 @@ func extractAllocatedSectors(ctx *extract.Ctx, res *extract.Res, head *common.Ac
 		root.Equals(emptyMinerStateV16.AllocatedSectors) ||
 		root.Equals(emptyMinerStateV17.AllocatedSectors) ||
 		root.Equals(emptyMinerStateV18.AllocatedSectors) ||
-		root.Equals(emptyMinerStateV19.AllocatedSectors) {
+		root.Equals(emptyMinerStateV19.AllocatedSectors) ||
+		root.Equals(emptyMinerStateV20.AllocatedSectors) {
 
 		return nil
 	}

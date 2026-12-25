@@ -12,6 +12,7 @@ ClaimedPowerV17
 ClaimedPowerV18
 ClaimedPowerV19
 ClaimedPowerV2
+ClaimedPowerV20
 ClaimedPowerV3
 ClaimedPowerV4
 ClaimedPowerV5
@@ -37,6 +38,7 @@ DealProposalDetailedV17
 DealProposalDetailedV18
 DealProposalDetailedV19
 DealProposalDetailedV2
+DealProposalDetailedV20
 DealProposalDetailedV3
 DealProposalDetailedV4
 DealProposalDetailedV5
@@ -56,6 +58,7 @@ DealProposalSummaryV17
 DealProposalSummaryV18
 DealProposalSummaryV19
 DealProposalSummaryV2
+DealProposalSummaryV20
 DealProposalSummaryV3
 DealProposalSummaryV4
 DealProposalSummaryV5
@@ -75,6 +78,7 @@ MarketFundsV17
 MarketFundsV18
 MarketFundsV19
 MarketFundsV2
+MarketFundsV20
 MarketFundsV3
 MarketFundsV4
 MarketFundsV5
@@ -94,6 +98,7 @@ MinerFundsV17
 MinerFundsV18
 MinerFundsV19
 MinerFundsV2
+MinerFundsV20
 MinerFundsV3
 MinerFundsV4
 MinerFundsV5
@@ -113,6 +118,7 @@ MinerSectorHealthV17
 MinerSectorHealthV18
 MinerSectorHealthV19
 MinerSectorHealthV2
+MinerSectorHealthV20
 MinerSectorHealthV3
 MinerSectorHealthV4
 MinerSectorHealthV5
@@ -132,6 +138,7 @@ MinerSectorSummaryV17
 MinerSectorSummaryV18
 MinerSectorSummaryV19
 MinerSectorSummaryV2
+MinerSectorSummaryV20
 MinerSectorSummaryV3
 MinerSectorSummaryV4
 MinerSectorSummaryV5
@@ -151,6 +158,7 @@ MiningProfitabilityV17
 MiningProfitabilityV18
 MiningProfitabilityV19
 MiningProfitabilityV2
+MiningProfitabilityV20
 MiningProfitabilityV3
 MiningProfitabilityV4
 MiningProfitabilityV5
@@ -170,6 +178,7 @@ MultisigBalanceV17
 MultisigBalanceV18
 MultisigBalanceV19
 MultisigBalanceV2
+MultisigBalanceV20
 MultisigBalanceV3
 MultisigBalanceV4
 MultisigBalanceV5
@@ -189,6 +198,7 @@ PendingTxnsV17
 PendingTxnsV18
 PendingTxnsV19
 PendingTxnsV2
+PendingTxnsV20
 PendingTxnsV3
 PendingTxnsV4
 PendingTxnsV5
