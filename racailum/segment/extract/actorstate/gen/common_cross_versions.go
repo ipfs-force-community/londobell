@@ -43,6 +43,8 @@ import (
 
 	miner19 "github.com/filecoin-project/go-state-types/builtin/v19/miner"
 
+	miner20 "github.com/filecoin-project/go-state-types/builtin/v20/miner"
+
 	"github.com/ipfs-force-community/londobell/racailum/segment/model"
 	"github.com/ipfs-force-community/londobell/racailum/segment/model/schema"
 )
@@ -181,6 +183,13 @@ func init() {
 				Detail: &miner19.State{},
 			},
 		},
+
+		schema.Model{
+			Name: "actor-state: miner.State v20",
+			D: &model.ActorState{
+				Detail: &miner20.State{},
+			},
+		},
 	)
 }
 
@@ -246,6 +255,9 @@ func IsEmptyState(st interface{}) bool {
 
 	case *miner19.State:
 		return isEmptyMinerStateV19(st)
+
+	case *miner20.State:
+		return isEmptyMinerStateV20(st)
 
 	default:
 		return false

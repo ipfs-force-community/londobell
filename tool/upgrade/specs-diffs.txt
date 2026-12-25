@@ -514,3 +514,47 @@ Specs v18 => v19:
 		> UnprovenPower
 			 miner.PowerPair => miner.PowerPair
 
+Specs v19 => v20:
+	- datacap.State
+	- verifreg.State
+	> cron.State
+		> Entries
+			 []cron.Entry => []cron.Entry
+	> evm.State
+		> Tombstone
+			 *evm.Tombstone => *evm.Tombstone
+		> TransientData
+			 *evm.TransientData => *evm.TransientData
+	> miner.State
+		> VestingFunds
+			 *miner.VestingFunds => *miner.VestingFunds
+	> multisig.State
+		> NextTxnID
+			 multisig.TxnID => multisig.TxnID
+	> power.State
+		- RampDurationEpochs: uint64
+		- RampStartEpoch: int64
+		> ThisEpochQAPowerSmoothed
+			 smoothing.FilterEstimate => smoothing.FilterEstimate
+	> reward.State
+		> Accrued
+			 []reward.StreamAccrual => []reward.StreamAccrual
+		> ThisEpochRewardSmoothed
+			 smoothing.FilterEstimate => smoothing.FilterEstimate
+	> system.State
+		- BuiltinActors: cid.Cid
+	> miner.Deadline
+		> FaultyPower
+			 miner.PowerPair => miner.PowerPair
+		> LivePower
+			 miner.PowerPair => miner.PowerPair
+	> miner.Partition
+		> FaultyPower
+			 miner.PowerPair => miner.PowerPair
+		> LivePower
+			 miner.PowerPair => miner.PowerPair
+		> RecoveringPower
+			 miner.PowerPair => miner.PowerPair
+		> UnprovenPower
+			 miner.PowerPair => miner.PowerPair
+

@@ -218,7 +218,7 @@ func TestIsFullQaPowerAgreesWithLotus(t *testing.T) {
 				DealWeight:         sbig.NewFromGo(bint(0)),
 				VerifiedDealWeight: sbig.NewFromGo(c.vdw),
 				PowerBaseEpoch:     abi.ChainEpoch(c.pbe),
-				Flags:              miner19.SectorOnChainInfoFlags(c.flags),
+				Flags:              lminer.SectorOnChainInfoFlags(c.flags),
 			}
 			lotusVerdict := SectorIsFullQaPower(sector)
 			if local != lotusVerdict {
@@ -244,7 +244,7 @@ func TestComputeQAPower(t *testing.T) {
 		DealWeight:         sbig.NewFromGo(bint(0)),
 		VerifiedDealWeight: sbig.NewFromGo(smul(1999000)),
 		PowerBaseEpoch:     abi.ChainEpoch(pbe),
-		Flags:              miner19.SectorOnChainInfoFlags(tBothFlags),
+		Flags:              lminer.SectorOnChainInfoFlags(tBothFlags),
 	}
 	halfVerified := &lminer.SectorOnChainInfo{
 		SealProof:          abi.RegisteredSealProof_StackedDrg32GiBV1_1,
@@ -253,7 +253,7 @@ func TestComputeQAPower(t *testing.T) {
 		DealWeight:         sbig.NewFromGo(bint(0)),
 		VerifiedDealWeight: sbig.NewFromGo(smul(999500)),
 		PowerBaseEpoch:     abi.ChainEpoch(pbe),
-		Flags:              miner19.SectorOnChainInfoFlags(tSimpleQAPower),
+		Flags:              lminer.SectorOnChainInfoFlags(tSimpleQAPower),
 	}
 	oldCC := &lminer.SectorOnChainInfo{
 		SealProof:          abi.RegisteredSealProof_StackedDrg32GiBV1_1,
@@ -262,7 +262,7 @@ func TestComputeQAPower(t *testing.T) {
 		DealWeight:         sbig.NewFromGo(bint(0)),
 		VerifiedDealWeight: sbig.NewFromGo(bint(0)),
 		PowerBaseEpoch:     abi.ChainEpoch(pbe),
-		Flags:              miner19.SectorOnChainInfoFlags(tSimpleQAPower),
+		Flags:              lminer.SectorOnChainInfoFlags(tSimpleQAPower),
 	}
 
 	res, sectors := ComputeQAPower(
@@ -331,7 +331,7 @@ func TestComputeQAPowerNoTruncation(t *testing.T) {
 		DealWeight:         sbig.NewFromGo(bint(0)),
 		VerifiedDealWeight: sbig.NewFromGo(vdw),
 		PowerBaseEpoch:     abi.ChainEpoch(pbe),
-		Flags:              miner19.SectorOnChainInfoFlags(tSimpleQAPower),
+		Flags:              lminer.SectorOnChainInfoFlags(tSimpleQAPower),
 	}
 
 	res, _ := ComputeQAPower([]*lminer.SectorOnChainInfo{s}, abi.SectorSize(bigSize))
